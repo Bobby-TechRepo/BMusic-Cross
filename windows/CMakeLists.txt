@@ -57,6 +57,13 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# The Windows headers behind the media controls still load a coroutine library that newer Visual
+# Studio versions (2026, 14.51 and up) report as an error. The plugin does not use coroutines.
+if(TARGET audio_service_win_plugin)
+  target_compile_definitions(audio_service_win_plugin PRIVATE
+    _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
