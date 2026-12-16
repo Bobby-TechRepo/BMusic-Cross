@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bmusic_widget_title">BMusic</string>
+    <string name="bmusic_widget_name">Now playing</string>
+    <string name="bmusic_widget_description">The song that is playing, with play, previous and next buttons.</string>
+    <string name="bmusic_widget_idle">Tap to open BMusic</string>
+    <string name="bmusic_widget_previous">Previous track</string>
+    <string name="bmusic_widget_play">Play</string>
+    <string name="bmusic_widget_next">Next track</string>
+</resources>

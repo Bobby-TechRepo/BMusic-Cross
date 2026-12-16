@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bmusic_widget_title">BMusic</string>
+    <string name="bmusic_widget_name">Reproduciendo</string>
+    <string name="bmusic_widget_description">La canción en reproducción, con botones de reproducir, anterior y siguiente.</string>
+    <string name="bmusic_widget_idle">Toca para abrir BMusic</string>
+    <string name="bmusic_widget_previous">Pista anterior</string>
+    <string name="bmusic_widget_play">Reproducir</string>
+    <string name="bmusic_widget_next">Pista siguiente</string>
+</resources>

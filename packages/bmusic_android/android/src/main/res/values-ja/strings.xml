@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bmusic_widget_title">BMusic</string>
+    <string name="bmusic_widget_name">再生中</string>
+    <string name="bmusic_widget_description">再生中の曲と、再生・前へ・次へボタン。</string>
+    <string name="bmusic_widget_idle">タップして BMusic を開く</string>
+    <string name="bmusic_widget_previous">前の曲</string>
+    <string name="bmusic_widget_play">再生</string>
+    <string name="bmusic_widget_next">次の曲</string>
+</resources>

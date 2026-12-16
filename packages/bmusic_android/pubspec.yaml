@@ -1,0 +1,18 @@
+name: bmusic_android
+description: "The Android-only parts of BMusic: MediaStore, sound effects, widget, shake and opened files."
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.bsoft.bmusic.android
+        pluginClass: BMusicPlugin

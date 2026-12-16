@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bmusic_widget_title">BMusic</string>
+    <string name="bmusic_widget_name">正在播放</string>
+    <string name="bmusic_widget_description">正在播放的歌曲，以及播放、上一首和下一首按钮。</string>
+    <string name="bmusic_widget_idle">点按打开 BMusic</string>
+    <string name="bmusic_widget_previous">上一首</string>
+    <string name="bmusic_widget_play">播放</string>
+    <string name="bmusic_widget_next">下一首</string>
+</resources>

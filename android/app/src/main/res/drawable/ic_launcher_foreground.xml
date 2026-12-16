@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A record with level bars cut out of it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M24,54a30,30 0 1,1 60,0a30,30 0 1,1 -60,0zM39.6,49.7a3.2,3.2 0 0,1 6.4,0v8.6a3.2,3.2 0 0,1 -6.4,0zM50.8,41.7a3.2,3.2 0 0,1 6.4,0v24.6a3.2,3.2 0 0,1 -6.4,0zM62,46.7a3.2,3.2 0 0,1 6.4,0v14.6a3.2,3.2 0 0,1 -6.4,0z" />
+    <path
+        android:pathData="M62.38,30.98A24.5,24.5 0 0,1 77.02,45.62M45.62,77.02A24.5,24.5 0 0,1 30.98,62.38"
+        android:strokeWidth="1.6"
+        android:strokeAlpha="0.35"
+        android:strokeColor="#0B3C74"
+        android:strokeLineCap="round" />
+</vector>

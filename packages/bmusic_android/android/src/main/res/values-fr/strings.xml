@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bmusic_widget_title">BMusic</string>
+    <string name="bmusic_widget_name">En cours de lecture</string>
+    <string name="bmusic_widget_description">Le morceau en cours, avec les boutons lecture, précédent et suivant.</string>
+    <string name="bmusic_widget_idle">Touchez pour ouvrir BMusic</string>
+    <string name="bmusic_widget_previous">Morceau précédent</string>
+    <string name="bmusic_widget_play">Lecture</string>
+    <string name="bmusic_widget_next">Morceau suivant</string>
+</resources>

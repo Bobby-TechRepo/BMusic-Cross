@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icons are only named in Dart code, so release builds must be told to keep them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification,@drawable/ic_favourite_*,@drawable/ic_shuffle_*,@drawable/audio_service_*" />

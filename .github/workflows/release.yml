@@ -1,0 +1,277 @@
+name: BMusic Build and Release
+
+# Push a tag to publish a release:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# The tag sets the version. A manual run (Actions > Run workflow) builds everything as a test and
+# keeps the files for 7 days, without publishing.
+#
+# Secrets for signing the Android app (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# See "Release builds" in README.md.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bmusic-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the code and version
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Work out the version
+        id: version
+        run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            NAME="${GITHUB_REF_NAME#v}"
+          else
+            NAME="$(sed -nE 's/^version: *([0-9.]+).*/\1/p' pubspec.yaml)"
+          fi
+          if ! [[ "$NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a tag such as v1.2.0 (got version '$NAME')"
+            exit 1
+          fi
+
+          # Android only installs an update with a higher number; the run number only ever grows.
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+  android:
+    name: Build Android APK
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret: ${name}"
+              exit 1
+            fi
+          done
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+
+          # A backslash has a meaning of its own in a .properties file.
+          cat > android/key.properties <<EOF
+          storePassword=${ANDROID_KEYSTORE_PASSWORD//\\/\\\\}
+          keyPassword=${ANDROID_KEY_PASSWORD//\\/\\\\}
+          keyAlias=${ANDROID_KEY_ALIAS//\\/\\\\}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build release APK
+        run: >
+          flutter build apk --release
+          --build-name=${{ needs.check.outputs.name }}
+          --build-number=${{ needs.check.outputs.code }}
+          --dart-define=APP_VERSION=${{ needs.check.outputs.name }}
+
+      - name: Prepare release asset
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/bmusic.apk
+
+          apksigner="$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          certificate="$("$apksigner" verify --print-certs dist/bmusic.apk)"
+          echo "$certificate"
+          if grep -q "CN=Android Debug" <<< "$certificate"; then
+            echo "::error::The APK is signed with the debug key"
+            exit 1
+          fi
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-release
+          path: dist/bmusic.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Build Windows application
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Windows release
+        run: >
+          flutter build windows --release
+          --build-name=${{ needs.check.outputs.name }}
+          --build-number=${{ needs.check.outputs.code }}
+          --dart-define=APP_VERSION=${{ needs.check.outputs.name }}
+
+      - name: Prepare release assets (installer and portable ZIP)
+        shell: pwsh
+        run: ./windows/installer/package.ps1 -Version "${{ needs.check.outputs.name }}"
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-release
+          path: |
+            dist/bmusic-windows-setup.exe
+            dist/bmusic-windows.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    name: Build Linux application
+    needs: check
+    # Not ubuntu-latest: an app built on a newer Ubuntu may not start on an older one.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            libstdc++-12-dev \
+            libmpv-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Enable Linux desktop
+        run: flutter config --enable-linux-desktop
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Linux release
+        run: >
+          flutter build linux --release
+          --build-name=${{ needs.check.outputs.name }}
+          --build-number=${{ needs.check.outputs.code }}
+          --dart-define=APP_VERSION=${{ needs.check.outputs.name }}
+
+      - name: Prepare release assets
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          bundle="build/linux/x64/release/bundle"
+
+          test -f "$bundle/bmusic"
+          tar -czf dist/bmusic-linux.tar.gz -C "$bundle" .
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-release
+          path: |
+            dist/bmusic-linux.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - android
+      - windows
+      - linux
+      - check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: BMusic ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/bmusic.apk
+            dist/bmusic-windows-setup.exe
+            dist/bmusic-windows.zip
+            dist/bmusic-linux.tar.gz
