@@ -75,6 +75,8 @@ Jetpack Compose.
 - **Five languages:** English, Spanish, French, Japanese and Chinese, switchable inside the app.
 - **Wide windows and tablets:** from 840 px wide, a navigation rail, the library and the player sit
   side by side. Queue, Lyrics and Equalizer open in a slide-over panel.
+- **Large monitors:** above about 1920 × 1000, the whole app grows with the window, so it fills a 4K
+  screen at any Windows scaling.
 - **Accessibility:** screen reader labels, and reduced motion.
 - **Keyboard shortcuts:** play/pause, next, previous, seek and search. *Settings › Keyboard
   shortcuts* lists them.

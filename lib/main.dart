@@ -8,11 +8,12 @@ import 'l10n/l10n.dart';
 import 'platform/desktop.dart';
 import 'ui/app_shell.dart';
 import 'ui/theme/theme.dart';
+import 'utils/window_scaling.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  WindowScalingBinding.ensureInitialized();
   if (isDesktop) MediaKit.ensureInitialized();
-  runApp(BMusicApp(services: await AppServices.create()));
+  runApp(WindowScaledMediaQuery(child: BMusicApp(services: await AppServices.create())));
 }
 
 class BMusicApp extends StatelessWidget {

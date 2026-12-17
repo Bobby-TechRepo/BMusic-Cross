@@ -27,7 +27,8 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir={#OutputDir}
 OutputBaseFilename=bmusic-windows-setup
-SetupIconFile=..\runner\resources\app_icon.ico
+; Drawn from installer_icon.svg. The app itself keeps its own icon.
+SetupIconFile=installer_icon.ico
 UninstallDisplayIcon={app}\bmusic.exe
 Compression=lzma2/max
 SolidCompression=yes
